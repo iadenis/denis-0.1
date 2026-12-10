@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denis · Bibliothèque</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#faf8f4;--bg2:#f0ebe2;--bg3:#e8dfd0;
+  --ink:#1a1814;--ink2:#6b6760;--ink3:#b5b2ac;
+  --sage:#7a9e87;--sky:#8fb4c8;--amber:#c8a870;--lav:#a89ec8;
+  --line:rgba(26,24,20,0.08);
+}
+html,body{min-height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:0.65rem 1.5rem;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:50;}
+.tback{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);text-decoration:none;transition:color 0.12s;}
+.tback:hover{color:var(--ink);}
+.tsep{color:var(--ink3);font-size:11px;}
+.ttitle{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);flex:1;}
+
+/* search */
+.searchbar{padding:1rem 1.5rem;border-bottom:1px solid var(--line);}
+.search-input{width:100%;max-width:600px;font-family:'DM Mono',monospace;font-size:12px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);outline:none;transition:border-color 0.13s;}
+.search-input:focus{border-color:var(--ink3);}
+.search-input::placeholder{color:var(--ink3);}
+
+/* tabs */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:var(--bg);padding:0 1.5rem;}
+.tab{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);padding:0.7rem 0;margin-right:1.5rem;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.13s;}
+.tab.active{color:var(--ink);border-bottom-color:var(--ink);}
+.tab:hover:not(.active){color:var(--ink2);}
+
+/* content */
+.page{max-width:720px;margin:0 auto;padding:1.5rem 1.5rem 4rem;}
+
+/* section */
+.slbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px;margin-top:1.8rem;padding-bottom:5px;border-bottom:1px solid var(--line);}
+.slbl:first-of-type{margin-top:0;}
+
+/* source row — ultra minimal */
+.src{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);}
+.src:last-child{border-bottom:none;}
+.src-name{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);flex:0 0 180px;}
+.src-desc{font-size:11.5px;color:var(--ink2);flex:1;line-height:1.5;font-weight:300;}
+.src-tags{display:flex;gap:4px;flex-shrink:0;}
+.tag{font-family:'DM Mono',monospace;font-size:9px;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--ink3);}
+.tag.libre{border-color:rgba(122,158,135,0.35);color:#3d6b4f;background:rgba(122,158,135,0.06);}
+.tag.cle{border-color:rgba(200,168,112,0.35);color:#7a5e1e;background:rgba(200,168,112,0.06);}
+.tag.inscr{border-color:rgba(143,180,200,0.35);color:#1a3a5c;background:rgba(143,180,200,0.06);}
+.src-link{font-family:'DM Mono',monospace;font-size:10px;color:var(--sky);text-decoration:none;flex-shrink:0;}
+.src-link:hover{text-decoration:underline;}
+
+@media(max-width:540px){
+  .src{flex-wrap:wrap;gap:4px;}
+  .src-name{flex:0 0 100%;}
+  .src-tags{order:3;}
+}
+
+/* tab panels */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* perso panel */
+.add-url{display:flex;gap:8px;margin-bottom:1.5rem;}
+.url-input{flex:1;font-family:'DM Mono',monospace;font-size:11px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);outline:none;}
+.url-input:focus{border-color:var(--ink3);}
+.url-input::placeholder{color:var(--ink3);}
+.add-btn{font-family:'DM Mono',monospace;font-size:11px;padding:7px 14px;border-radius:8px;background:var(--ink);color:var(--bg);border:none;cursor:pointer;flex-shrink:0;}
+.add-btn:hover{opacity:0.75;}
+.perso-list{display:flex;flex-direction:column;gap:0;}
+.perso-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);}
+.perso-url{font-family:'DM Mono',monospace;font-size:11px;color:var(--sky);flex:1;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.perso-url:hover{text-decoration:underline;}
+.perso-del{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);background:none;border:none;cursor:pointer;padding:2px 4px;}
+.perso-del:hover{color:#c85a5a;}
+.empty-state{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);padding:1.5rem 0;line-height:1.8;}
+
+/* expertisées panel */
+.expert-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media(max-width:480px){.expert-grid{grid-template-columns:1fr;}}
+.expert-card{background:white;border:1px solid var(--line);border-radius:10px;padding:0.9rem 1rem;display:flex;flex-direction:column;gap:5px;}
+.expert-name{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);}
+.expert-desc{font-size:11px;color:var(--ink2);font-weight:300;line-height:1.5;}
+.expert-link{font-family:'DM Mono',monospace;font-size:10px;color:var(--sky);text-decoration:none;margin-top:3px;display:inline-block;}
+.expert-link:hover{text-decoration:underline;}
+.expert-tags{display:flex;gap:4px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="tback">← denis</a>
+  <span class="tsep">/</span>
+  <span class="ttitle">bibliothèque</span>
+</div>
+
+<div class="searchbar">
+  <input class="search-input" type="text" placeholder="chercher une source, un domaine..." id="search-input" oninput="filterSources()" />
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('sources')">sources</div>
+  <div class="tab" onclick="switchTab('expertisees')">expertisées</div>
+  <div class="tab" onclick="switchTab('perso')">mes sources</div>
+</div>
+
+<div class="page">
+
+  <!-- ── SOURCES ── -->
+  <div class="panel active" id="panel-sources">
+
+    <div class="slbl">médecine & pharmacologie</div>
+
+    <div class="src searchable">
+      <span class="src-name">CBIP</span>
+      <span class="src-desc">Répertoire commenté des médicaments · référence belge · indépendant de l'industrie</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://www.cbip.be/fr/" target="_blank" class="src-link">cbip.be ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">MSD Manuals</span>
+      <span class="src-desc">Manuel clinique de référence · professionnel et grand public · encyclopédique</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://www.msdmanuals.com/fr" target="_blank" class="src-link">msdmanuals.com ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">PubMed</span>
+      <span class="src-desc">Littérature biomédicale · articles peer-reviewed · NIH</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" class="src-link">pubmed.ncbi.nlm.nih.gov ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">Cochrane</span>
+      <span class="src-desc">Revues systématiques · méta-analyses · evidence-based medicine</span>
+      <div class="src-tags"><span class="tag inscr">inscription</span></div>
+      <a href="https://www.cochranelibrary.com/" target="_blank" class="src-link">cochranelibrary.com ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">Vidal</span>
+      <span class="src-desc">Base médicaments France · interactions · RCP officiels</span>
+      <div class="src-tags"><span class="tag inscr">inscription</span></div>
+      <a href="https://www.vidal.fr/" target="_blank" class="src-link">vidal.fr ↗</a>
+    </div>
+
+    <div class="slbl">sciences & académique</div>
+
+    <div class="src searchable">
+      <span class="src-name">Khan Academy</span>
+      <span class="src-desc">Cours en français · chimie · physique · maths · biologie · gratuit</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://fr.khanacademy.org/" target="_blank" class="src-link">fr.khanacademy.org ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">Wikipedia FR</span>
+      <span class="src-desc">Encyclopédie collaborative · point d'entrée · vérifier les sources primaires</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://fr.wikipedia.org/" target="_blank" class="src-link">fr.wikipedia.org ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">NIST Chemistry</span>
+      <span class="src-desc">Données physico-chimiques · constantes · spectres · thermodynamique</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://webbook.nist.gov/" target="_blank" class="src-link">webbook.nist.gov ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">arXiv</span>
+      <span class="src-desc">Prépublications scientifiques · physique · maths · informatique · biologie</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://arxiv.org/" target="_blank" class="src-link">arxiv.org ↗</a>
+    </div>
+
+    <div class="slbl">droit & juridique</div>
+
+    <div class="src searchable">
+      <span class="src-name">Législation belge</span>
+      <span class="src-desc">Textes officiels · lois · arrêtés · moniteur belge · justel</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://www.ejustice.just.fgov.be/" target="_blank" class="src-link">ejustice.just.fgov.be ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">EUR-Lex</span>
+      <span class="src-desc">Droit de l'Union européenne · règlements · directives · jurisprudence CJUE</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://eur-lex.europa.eu/homepage.html?locale=fr" target="_blank" class="src-link">eur-lex.europa.eu ↗</a>
+    </div>
+
+    <div class="slbl">économie & données</div>
+
+    <div class="src searchable">
+      <span class="src-name">Statbel</span>
+      <span class="src-desc">Statistiques belges · population · économie · emploi · prix</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://statbel.fgov.be/fr" target="_blank" class="src-link">statbel.fgov.be ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">Banque mondiale</span>
+      <span class="src-desc">Données économiques mondiales · indicateurs · développement</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://data.worldbank.org/" target="_blank" class="src-link">data.worldbank.org ↗</a>
+    </div>
+
+    <div class="slbl">langues & littérature</div>
+
+    <div class="src searchable">
+      <span class="src-name">Larousse en ligne</span>
+      <span class="src-desc">Dictionnaire · définitions · conjugaisons · encyclopédie</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://www.larousse.fr/" target="_blank" class="src-link">larousse.fr ↗</a>
+    </div>
+
+    <div class="src searchable">
+      <span class="src-name">Gallica BNF</span>
+      <span class="src-desc">Textes littéraires libres de droit · classiques · archives françaises</span>
+      <div class="src-tags"><span class="tag libre">libre</span></div>
+      <a href="https://gallica.bnf.fr/" target="_blank" class="src-link">gallica.bnf.fr ↗</a>
+    </div>
+
+    <div id="no-results" style="display:none;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);padding:1.5rem 0;">// aucun résultat</div>
+  </div>
+
+  <!-- ── EXPERTISÉES ── -->
+  <div class="panel" id="panel-expertisees">
+    <div class="slbl" style="margin-top:0">collections sélectionnées</div>
+    <div class="expert-grid">
+
+      <div class="expert-card">
+        <div class="expert-name">📚 Chimie — Denis</div>
+        <div class="expert-desc">Questions, modules et concepts issus de manuels BACHELIER + validés contre NIST & PubChem</div>
+        <div class="expert-tags"><span class="tag libre">interne</span></div>
+      </div>
+
+      <div class="expert-card">
+        <div class="expert-name">💊 CBIP sélection</div>
+        <div class="expert-desc">Fiches médicaments les plus prescrits en Belgique · extraits CBIP commentés</div>
+        <a href="https://www.cbip.be/fr/" target="_blank" class="expert-link">cbip.be ↗</a>
+      </div>
+
+      <div class="expert-card">
+        <div class="expert-name">🧬 MSD Clinique</div>
+        <div class="expert-desc">Chapitres cliniques clés du Manuel MSD · pathologies fréquentes · diagnostic</div>
+        <a href="https://www.msdmanuals.com/fr/professional" target="_blank" class="expert-link">msdmanuals.com ↗</a>
+      </div>
+
+      <div class="expert-card">
+        <div class="expert-name">⚖️ Codes belges</div>
+        <div class="expert-desc">Code civil · pénal · de procédure · textes coordonnés à jour</div>
+        <a href="https://www.ejustice.just.fgov.be/" target="_blank" class="expert-link">ejustice.just.fgov.be ↗</a>
+      </div>
+
+      <div class="expert-card">
+        <div class="expert-name">🌍 Khan Sciences</div>
+        <div class="expert-desc">Cours et exercices validés · chimie · physique · maths · biologie en français</div>
+        <a href="https://fr.khanacademy.org/science" target="_blank" class="expert-link">khanacademy.org ↗</a>
+      </div>
+
+      <div class="expert-card">
+        <div class="expert-name">📰 arXiv q-bio</div>
+        <div class="expert-desc">Prépublications biologie quantitative · biophysique · bioinformatique</div>
+        <a href="https://arxiv.org/list/q-bio/recent" target="_blank" class="expert-link">arxiv.org/q-bio ↗</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── PERSO ── -->
+  <div class="panel" id="panel-perso">
+    <div class="slbl" style="margin-top:0">ajouter une source</div>
+    <div class="add-url">
+      <input class="url-input" type="text" placeholder="https://..." id="url-input" />
+      <button class="add-btn" onclick="addSource()">+ ajouter</button>
+    </div>
+    <div class="perso-list" id="perso-list"></div>
+    <div class="empty-state" id="empty-state">
+      // Colle une ou plusieurs URL.<br>
+      // Elles seront sauvegardées ici pour référence.
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── TABS ──
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    const names = ['sources','expertisees','perso'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+// ── SEARCH ──
+function filterSources() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const items = document.querySelectorAll('.searchable');
+  let visible = 0;
+  items.forEach(el => {
+    const match = el.textContent.toLowerCase().includes(q);
+    el.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  document.getElementById('no-results').style.display = (visible === 0 && q.length > 0) ? '' : 'none';
+  // Hide/show section labels
+  document.querySelectorAll('#panel-sources .slbl').forEach(lbl => {
+    let next = lbl.nextElementSibling;
+    let hasVisible = false;
+    while (next && !next.classList.contains('slbl')) {
+      if (next.style.display !== 'none' && next.classList.contains('searchable')) hasVisible = true;
+      next = next.nextElementSibling;
+    }
+    lbl.style.display = (hasVisible || q.length === 0) ? '' : 'none';
+  });
+}
+
+// ── PERSO SOURCES ──
+let persoSources = JSON.parse(localStorage.getItem('denis_sources') || '[]');
+renderPerso();
+
+function addSource() {
+  const inp = document.getElementById('url-input');
+  const val = inp.value.trim();
+  if (!val) return;
+  if (!val.startsWith('http')) {
+    inp.style.borderColor = '#c85a5a';
+    setTimeout(() => inp.style.borderColor = '', 1000);
+    return;
+  }
+  if (!persoSources.includes(val)) {
+    persoSources.push(val);
+    save();
+    renderPerso();
+  }
+  inp.value = '';
+}
+
+function removeSource(url) {
+  persoSources = persoSources.filter(u => u !== url);
+  save();
+  renderPerso();
+}
+
+function save() {
+  localStorage.setItem('denis_sources', JSON.stringify(persoSources));
+}
+
+function renderPerso() {
+  const list = document.getElementById('perso-list');
+  const empty = document.getElementById('empty-state');
+  list.innerHTML = '';
+  if (persoSources.length === 0) { empty.style.display = ''; return; }
+  empty.style.display = 'none';
+  persoSources.forEach(url => {
+    const item = document.createElement('div');
+    item.className = 'perso-item';
+    const domain = (() => { try { return new URL(url).hostname; } catch(e) { return url; } })();
+    item.innerHTML = `<a href="${url}" target="_blank" class="perso-url">${domain}</a><span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${url}</span><button class="perso-del" onclick="removeSource('${url.replace(/'/g,"\\'")}')">✕</button>`;
+    list.appendChild(item);
+  });
+}
+
+// enter to add
+document.getElementById('url-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addSource();
+});
+</script>
+</body>
+</html>
