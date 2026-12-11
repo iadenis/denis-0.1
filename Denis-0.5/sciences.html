@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Denis · Sciences</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#faf8f4;--bg2:#f0ebe2;--bg3:#e8dfd0;
+  --ink:#1a1814;--ink2:#6b6760;--ink3:#b5b2ac;
+  --sage:#7a9e87;--sky:#8fb4c8;--amber:#c8a870;--lavender:#a89ec8;
+  --line:rgba(26,24,20,0.08);
+}
+html,body{min-height:100%;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:0.65rem 1.5rem;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:50;}
+.tback{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink3);text-decoration:none;transition:color 0.12s;}
+.tback:hover{color:var(--ink);}
+.tsep{color:var(--ink3);font-size:11px;}
+.ttitle{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);}
+
+/* hero */
+.hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3.5rem 2rem 2.5rem;position:relative;overflow:hidden;}
+.orbital-stage{position:relative;width:180px;height:180px;margin-bottom:1.8rem;}
+.nucleus{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;background:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;z-index:5;box-shadow:0 0 0 7px rgba(26,24,20,0.05);}
+.orbit{position:absolute;top:50%;left:50%;border-radius:50%;border:1px solid rgba(26,24,20,0.1);animation:spin linear infinite;}
+.orbit-1{width:80px;height:80px;margin:-40px 0 0 -40px;animation-duration:4s;}
+.orbit-2{width:126px;height:126px;margin:-63px 0 0 -63px;animation-duration:7s;animation-direction:reverse;}
+.orbit-3{width:176px;height:176px;margin:-88px 0 0 -88px;animation-duration:11s;}
+.electron{position:absolute;width:8px;height:8px;border-radius:50%;top:50%;left:0;margin-top:-4px;margin-left:-4px;}
+.orbit-1 .electron{background:var(--sky);transform-origin:calc(50% + 40px) 50%;}
+.orbit-2 .electron{background:var(--amber);transform-origin:calc(50% + 63px) 50%;}
+.orbit-3 .electron{background:var(--lavender);transform-origin:calc(50% + 88px) 50%;}
+.orbit-2 .electron:nth-child(2){top:50%;left:100%;margin-left:-4px;transform-origin:calc(50% - 59px) 50%;}
+.orbit-3 .electron:nth-child(2){top:0;left:50%;margin-left:-4px;transform-origin:50% calc(50% + 84px);}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* floating formulas */
+.formula{position:absolute;font-family:'DM Mono',monospace;font-size:10px;color:var(--ink3);opacity:0;animation:floatIn 8s ease-in-out infinite;white-space:nowrap;pointer-events:none;}
+.formula:nth-child(1){top:10%;left:3%;animation-delay:0s;}
+.formula:nth-child(2){top:18%;right:4%;animation-delay:2s;}
+.formula:nth-child(3){bottom:20%;left:5%;animation-delay:4s;}
+.formula:nth-child(4){bottom:12%;right:3%;animation-delay:6s;}
+.formula:nth-child(5){top:48%;left:1%;animation-delay:1s;}
+.formula:nth-child(6){top:38%;right:1%;animation-delay:3s;}
+@keyframes floatIn{0%,100%{opacity:0;transform:translateY(5px)}20%,80%{opacity:0.45;transform:translateY(0)}}
+
+.hero-title{font-family:'DM Mono',monospace;font-size:20px;font-weight:300;color:var(--ink);margin-bottom:4px;}
+.hero-sub{font-size:12px;color:var(--ink2);font-weight:300;}
+
+/* grid */
+.wrap{max-width:580px;margin:0 auto;padding:0 1.5rem 3rem;}
+.slbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px;margin-top:1.5rem;padding-bottom:5px;border-bottom:1px solid var(--line);}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:0.5rem;}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;}}
+
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:1.2rem 1rem;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px;transition:all 0.14s;}
+.card:hover{border-color:var(--ink3);background:var(--bg2);transform:translateY(-1px);box-shadow:0 3px 12px rgba(26,24,20,0.05);}
+.card.soon{opacity:0.5;cursor:default;}
+.card.soon:hover{transform:none;box-shadow:none;border-color:var(--line);background:white;}
+.cdot{width:8px;height:8px;border-radius:50%;margin-bottom:2px;}
+.cname{font-family:'DM Mono',monospace;font-size:13px;color:var(--ink);}
+.cdesc{font-size:11px;color:var(--ink2);line-height:1.5;font-weight:300;}
+.csoon{font-family:'DM Mono',monospace;font-size:9px;color:var(--ink3);margin-top:2px;}
+
+/* row list */
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;transition:opacity 0.13s;}
+.row:last-child{border-bottom:none;}
+.row:hover{opacity:0.55;}
+.rdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.rname{font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);flex:1;}
+.rdesc{font-size:11px;color:var(--ink2);}
+.rarr{font-size:11px;color:var(--ink3);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="index.html" class="tback">← denis</a>
+  <span class="tsep">/</span>
+  <span class="ttitle">sciences</span>
+</div>
+
+<div class="hero">
+  <div class="formula">E = mc²</div>
+  <div class="formula">∫f(x)dx</div>
+  <div class="formula">∇²ψ = 0</div>
+  <div class="formula">pH = −log[H⁺]</div>
+  <div class="formula">F = ma</div>
+  <div class="formula">∑nᵢ = N</div>
+
+  <div class="orbital-stage">
+    <div class="nucleus">⚛</div>
+    <div class="orbit orbit-1"><div class="electron"></div></div>
+    <div class="orbit orbit-2"><div class="electron"></div><div class="electron"></div></div>
+    <div class="orbit orbit-3"><div class="electron"></div><div class="electron"></div></div>
+  </div>
+  <div class="hero-title">sciences</div>
+  <div class="hero-sub">choisis ta branche</div>
+</div>
+
+<div class="wrap">
+
+  <div class="slbl">fondamentales</div>
+  <div class="grid">
+
+    <a href="denis_chimie_generale.html" class="card">
+      <div class="cdot" style="background:#a89ec8"></div>
+      <div class="cname">chimie</div>
+      <div class="cdesc">atomes · liaisons · thermo · équilibres</div>
+    </a>
+
+    <div class="card soon">
+      <div class="cdot" style="background:#8fb4c8"></div>
+      <div class="cname">physique</div>
+      <div class="cdesc">mécanique · énergie · ondes · quantique</div>
+      <div class="csoon">→ arrive bientôt</div>
+    </div>
+
+    <div class="card soon">
+      <div class="cdot" style="background:#c8a870"></div>
+      <div class="cname">maths</div>
+      <div class="cdesc">algèbre · analyse · géométrie · stats</div>
+      <div class="csoon">→ arrive bientôt</div>
+    </div>
+
+  </div>
+
+  <div class="slbl">vivant & matière</div>
+  <div class="grid">
+
+    <div class="card soon">
+      <div class="cdot" style="background:#7a9e87"></div>
+      <div class="cname">biochimie</div>
+      <div class="cdesc">protéines · ADN · enzymes · métabolisme</div>
+      <div class="csoon">→ arrive bientôt</div>
+    </div>
+
+    <a href="denis_chimie_organique.html" class="card soon">
+      <div class="cdot" style="background:#c8a870"></div>
+      <div class="cname">chimie org.</div>
+      <div class="cdesc">nomenclature · réactivité · stéréochimie</div>
+      <div class="csoon">→ arrive bientôt</div>
+    </a>
+
+    <a href="quantum_robot.html" class="card soon">
+      <div class="cdot" style="background:#7c3aed"></div>
+      <div class="cname">quantique</div>
+      <div class="cdesc">qubits · portes · superposition</div>
+      <div class="csoon">→ arrive bientôt</div>
+    </a>
+
+  </div>
+
+  <!-- Also -->
+  <div class="slbl">aussi dans les sciences</div>
+
+  <a href="medecine.html" class="row">
+    <div class="rdot" style="background:#7a9e87"></div>
+    <span class="rname">médecine</span>
+    <span class="rdesc">pharmacologie · clinique · PICO</span>
+    <span class="rarr">›</span>
+  </a>
+
+  <a href="ingenieur.html" class="row">
+    <div class="rdot" style="background:#8fb4c8"></div>
+    <span class="rname">ingénieur</span>
+    <span class="rdesc">électronique · mécanique · informatique</span>
+    <span class="rarr">›</span>
+  </a>
+
+</div>
+</body>
+</html>
